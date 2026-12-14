@@ -1611,6 +1611,23 @@ if (stages) {
   activate(0, false);
   stages.classList.add('interactive');
 }
+
+// 打印前展开所有可折叠内容，打印后恢复原状，保证导出的 PDF 是完整版。
+window.addEventListener('beforeprint', () => {
+  for (const entry of document.querySelectorAll('details')) {
+    if (!entry.open) {
+      entry.dataset.closedBeforePrint = '1';
+      entry.open = true;
+    }
+  }
+});
+
+window.addEventListener('afterprint', () => {
+  for (const entry of document.querySelectorAll('details[data-closed-before-print]')) {
+    entry.open = false;
+    delete entry.dataset.closedBeforePrint;
+  }
+});
 </script>
 </body>
 </html>
